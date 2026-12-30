@@ -6,6 +6,8 @@ Blind's Eye is a wearable assistive device that uses **YOLO26** for object detec
 
 > 📖 **Comprehensive Engineering Dossier & Production Blueprint:** For an exhaustive architectural deep dive, hardware execution profiles, sub-100ms mid-utterance preemption mechanics, and edge production roadmap, see [**PROJECT_DOSSIER.md**](PROJECT_DOSSIER.md).
 
+> 🤗 **Live Demo on Hugging Face Spaces:** Try **VisionView** right in your browser (image upload or webcam + browser audio) — [**huggingface.co/spaces/adidev001/VisionView**](https://huggingface.co/spaces/adidev001/VisionView) ([direct app link](https://adidev001-visionview.hf.space)).
+
 ---
 
 ## ✨ Features
@@ -20,6 +22,7 @@ Blind's Eye is a wearable assistive device that uses **YOLO26** for object detec
 | **IP Camera Support** | Stream from network cameras via HTTP/RTSP URLs |
 | **GPU Accelerated** | CUDA + TensorRT support for NVIDIA GPUs |
 | **Docker Ready** | Containerized deployment with NVIDIA Container Toolkit |
+| **Live Web Demo** | Public Gradio + ZeroGPU Space on [Hugging Face Spaces](https://huggingface.co/spaces/adidev001/VisionView) |
 
 ---
 
@@ -39,6 +42,10 @@ Blind-s-Eye-project/
 │   └── tts/             # Piper voice model (.onnx + .json)
 ├── deployment/
 │   └── Dockerfile       # NVIDIA CUDA Docker image
+├── hf_space/            # Self-contained Gradio + ZeroGPU Space
+│   ├── app.py           # Web UI (image/webcam + depth map + browser TTS)
+│   ├── requirements.txt # ZeroGPU-friendly dependencies
+│   └── README.md        # HF Space metadata & frontmatter
 ├── requirements.txt
 └── README.md
 ```
@@ -180,6 +187,31 @@ Because every camera lens is different, you may need to calibrate:
    - Says **2.0m** → lower the scale (e.g., `--depth-scale 1.5`)
    - Says **0.5m** → raise the scale (e.g., `--depth-scale 6.0`)
 4. Repeat until the announced distance matches reality
+
+---
+
+## 🤗 Live Demo (Hugging Face Spaces)
+
+A public **Gradio + ZeroGPU** web demo is live as **VisionView**:
+
+- **Space Page:** https://huggingface.co/spaces/adidev001/VisionView
+- **Direct App URL:** https://adidev001-visionview.hf.space
+- **MCP Endpoint:** `https://adidev001-visionview.hf.space/gradio_api/mcp/`
+
+### What the Space includes
+- **YOLO26 (`yolo26n.pt`)** running on ZeroGPU (`@spaces.GPU`)
+- **Depth Anything V2 Small** (ONNX Runtime CPU) with a colorized heatmap tab
+- **Context modes** (`all`, `indoor`, `outdoor`) and **multilingual announcements** (`en`, `hinglish`, `hi`)
+- **Offline Piper TTS (`en_US-amy-low.onnx`)** played directly in the browser (no local speakers or desktop GUI required)
+- **Image upload & browser webcam snapshot** input plus a detections table
+
+### Deploying updates to the Space
+
+The self-contained Space bundle lives in [`hf_space/`](hf_space/). After logging in with `hf auth login`, push changes with:
+
+```bash
+hf upload adidev001/VisionView ./hf_space . --repo-type space --exclude "**/__pycache__/**" --exclude "*.pyc"
+```
 
 ---
 
